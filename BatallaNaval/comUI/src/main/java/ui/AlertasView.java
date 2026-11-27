@@ -5,6 +5,7 @@
 package ui;
 
 import dtos.JugadorDTO;
+import enums.MotivoFin;
 import enums.ResultadoDisparo;
 import eventbus.IEventSubscriber;
 import events.DisparoProcesadoEvent;
@@ -31,7 +32,9 @@ public class AlertasView {
 
     private void registrarSuscriptoresEventos(IEventSubscriber subscriber) {
         subscriber.suscribir(DisparoProcesadoEvent.class, event -> SwingUtilities.invokeLater(() -> {
-            if (!event.idJugadorDisparador().equals(jugadorLocal.id())) return;
+            if (!event.idJugadorDisparador().equals(jugadorLocal.id())) {
+                return;
+            }
 
             if (event.resultado() == ResultadoDisparo.HUNDIDA) {
                 JOptionPane.showMessageDialog(parentComponent,
@@ -57,14 +60,21 @@ public class AlertasView {
 
         subscriber.suscribir(PartidaFinalizadaEvent.class, event -> SwingUtilities.invokeLater(() -> {
             boolean gano = event.idGanador() != null && event.idGanador().equals(jugadorLocal.id());
+            boolean porAbandono = event.motivoFin() == MotivoFin.ABANDONO;
             if (gano) {
+                String mensaje = porAbandono
+                        ? "¡VICTORIA!\nTu rival abandonó la partida."
+                        : "¡VICTORIA!\nHundiste la última nave: la flota enemiga fue destruida por completo.";
                 JOptionPane.showMessageDialog(parentComponent,
-                        "¡VICTORIA!\nHundiste la última nave: la flota enemiga fue destruida por completo.",
+                        mensaje,
                         "Fin de Partida",
                         JOptionPane.INFORMATION_MESSAGE);
             } else {
+                String mensaje = porAbandono
+                        ? "DERROTA.\nHas abandonado la partida."
+                        : "DERROTA.\nTu flota ha sido destruida por completo.";
                 JOptionPane.showMessageDialog(parentComponent,
-                        "DERROTA. Tu flota ha sido destruida o te has rendido.",
+                        mensaje,
                         "Fin de Partida",
                         JOptionPane.ERROR_MESSAGE);
             }

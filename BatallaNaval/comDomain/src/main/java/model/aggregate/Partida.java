@@ -264,6 +264,30 @@ public class Partida {
         return new ResumenFlotaDTO(map);
     }
 
+    public MotivoFin getMotivoFin() {
+        return motivoFin;
+    }
+
+    public void setMotivoFin(MotivoFin motivoFin) {
+        this.motivoFin = motivoFin;
+    }
+
+    public LocalDateTime getInicioTurno() {
+        return inicioTurno;
+    }
+
+    public void setInicioTurno(LocalDateTime inicioTurno) {
+        this.inicioTurno = inicioTurno;
+    }
+
+    public Timer getTimer() {
+        return timer;
+    }
+
+    public void setTimer(Timer timer) {
+        this.timer = timer;
+    }
+
     public EstadoPartida getEstado() { return estado; }
     public Jugador getJugadorTurno() { return jugadorTurno; }
     public Jugador getGanador() { return ganador; }
