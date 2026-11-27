@@ -12,6 +12,7 @@ import events.DisparoProcesadoEvent;
 import events.PartidaFinalizadaEvent;
 import events.TurnoCambiadoEvent;
 import java.awt.Component;
+import java.awt.Window;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
@@ -23,10 +24,17 @@ public class AlertasView {
 
     private final Component parentComponent;
     private final JugadorDTO jugadorLocal;
+    private final Runnable alVolverAInicio;
+    private boolean procesado = false; // Evita abrir dos veces FrameInicio
 
     public AlertasView(Component parentComponent, JugadorDTO jugadorLocal, IEventSubscriber subscriber) {
+        this(parentComponent, jugadorLocal, subscriber, null);
+    }
+
+    public AlertasView(Component parentComponent, JugadorDTO jugadorLocal, IEventSubscriber subscriber, Runnable alVolverAInicio) {
         this.parentComponent = parentComponent;
         this.jugadorLocal = jugadorLocal;
+        this.alVolverAInicio = alVolverAInicio;
         registrarSuscriptoresEventos(subscriber);
     }
 
@@ -59,8 +67,14 @@ public class AlertasView {
         }));
 
         subscriber.suscribir(PartidaFinalizadaEvent.class, event -> SwingUtilities.invokeLater(() -> {
+            if (procesado) {
+                return;
+            }
+            procesado = true;
+
             boolean gano = event.idGanador() != null && event.idGanador().equals(jugadorLocal.id());
             boolean porAbandono = event.motivoFin() == MotivoFin.ABANDONO;
+
             if (gano) {
                 String mensaje = porAbandono
                         ? "¡VICTORIA!\nTu rival abandonó la partida."
@@ -78,6 +92,23 @@ public class AlertasView {
                         "Fin de Partida",
                         JOptionPane.ERROR_MESSAGE);
             }
+
+            if (porAbandono && alVolverAInicio != null) {
+                cerrarVentanaActual();
+                alVolverAInicio.run();
+            }
         }));
+    }
+
+    private void cerrarVentanaActual() {
+        if (parentComponent == null) {
+            return;
+        }
+        Window ventana = (parentComponent instanceof Window)
+                ? (Window) parentComponent
+                : SwingUtilities.getWindowAncestor(parentComponent);
+        if (ventana != null) {
+            ventana.dispose();
+        }
     }
 }
